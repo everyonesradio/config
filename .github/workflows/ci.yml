@@ -1,0 +1,66 @@
+# Reusable CI for Everyone repos. In a repo:
+#
+#   # .github/workflows/ci.yml
+#   name: CI
+#   on:
+#     pull_request:
+#     push:
+#       branches: [main, develop]
+#   jobs:
+#     ci:
+#       uses: everyonesradio/config/.github/workflows/ci.yml@v1
+#
+# Steps run only when package.json has the script, so one workflow fits every repo.
+name: CI
+
+on:
+  workflow_call:
+    inputs:
+      build:
+        description: Run npm run build
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, format, typecheck, test, build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ci-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      # Builds must not need production secrets; apps read these lazily.
+      SKIP_ENV_VALIDATION: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ hashFiles('.nvmrc') != '' && '.nvmrc' || 'package.json' }}
+          cache: npm
+      - run: npm ci
+      - name: Which scripts exist
+        id: scripts
+        run: |
+          has() { node -e "process.exit(require('./package.json').scripts?.['$1'] ? 0 : 1)"; }
+          for s in lint format:check typecheck type-check test:run test build; do
+            key=$(echo "$s" | tr ':-' '__')
+            if has "$s"; then echo "$key=true" >> "$GITHUB_OUTPUT"; fi
+          done
+      - if: steps.scripts.outputs.lint
+        run: npm run lint
+      - if: steps.scripts.outputs.format_check
+        run: npm run format:check
+      - if: steps.scripts.outputs.typecheck
+        run: npm run typecheck
+      - if: steps.scripts.outputs.type_check
+        run: npm run type-check
+      - if: steps.scripts.outputs.test_run
+        run: npm run test:run
+      - if: steps.scripts.outputs.test && !steps.scripts.outputs.test_run
+        run: npm test -- --run
+      - if: inputs.build && steps.scripts.outputs.build
+        run: npm run build

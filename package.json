@@ -1,0 +1,26 @@
+{
+  "name": "@everyonesradio/config",
+  "version": "1.0.0",
+  "description": "Shared ESLint, Prettier and CI config for Everyone projects.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./eslint": "./eslint/index.mjs",
+    "./prettier": "./prettier.json"
+  },
+  "files": [
+    "eslint",
+    "prettier.json"
+  ],
+  "dependencies": {
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "typescript-eslint": "^8.73.0"
+  },
+  "peerDependencies": {
+    "eslint": "^9.22",
+    "eslint-config-next": ">=16",
+    "prettier": ">=3",
+    "typescript": ">=5"
+  }
+}
