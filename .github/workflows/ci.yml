@@ -35,6 +35,8 @@ jobs:
       # Builds must not need production secrets; apps read these lazily.
       SKIP_ENV_VALIDATION: "1"
       NEXT_TELEMETRY_DISABLED: "1"
+      # Linux installs of onnxruntime-node otherwise download ~400MB of GPU files.
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
