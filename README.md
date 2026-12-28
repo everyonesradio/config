@@ -5,7 +5,7 @@ Shared ESLint, Prettier and CI config for Everyone's Next.js + TypeScript repos.
 ## Use it
 
 ```bash
-npm i -D github:everyonesradio/config#v1 eslint@^9 eslint-config-next@^16 prettier typescript
+npm i -D github:everyonesradio/config#main eslint@^9 eslint-config-next@^16 prettier typescript
 ```
 
 ```js
@@ -29,7 +29,7 @@ on:
     branches: [main, develop]
 jobs:
   ci:
-    uses: everyonesradio/config/.github/workflows/ci.yml@v1
+    uses: everyonesradio/config/.github/workflows/ci.yml@main
 ```
 
 ## Options
